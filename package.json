@@ -14,7 +14,7 @@
     "url": "https://github.com/ningshenlo/sigpik-mcp/issues"
   },
   "bin": {
-    "sigpik-mcp": "./bin/sigpik-mcp.mjs"
+    "sigpik-mcp": "bin/sigpik-mcp.mjs"
   },
   "files": [
     "bin/",
