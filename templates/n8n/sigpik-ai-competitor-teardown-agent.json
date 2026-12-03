@@ -3,33 +3,49 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Sigpik AI Competitor Teardown Agent\n\nAutomatically research any AI SaaS product or compare two rivals side by side using **Sigpik Remote MCP** (`https://sigpik.com/api/mcp`).\n\n### Works on Sigpik Free Tier\n- **100 free MCP calls/month** — no credit card required\n- `list_market_categories` costs **0 calls**\n- `search_products`, `get_product_overview`, `compare_products` (up to 2 products), and `list_product_signals` cost **1 call** each on success (errors are never counted)\n\n### What This Outputs\n- Monthly traffic & MoM growth trajectory\n- Domain Rating & acquisition channel mix (Organic Search, Direct, Paid, Social, AI Referral)\n- Recent verified sitemap, keyword, and ranking signals\n- Actionable competitive takeaway in English or Chinese",
-        "height": 420,
-        "width": 380,
+        "content": "## Sigpik AI Competitor Teardown & Comparison Agent\n\nAutomatically research any AI SaaS product—or run a 2-way competitor benchmark—using **Sigpik Remote MCP** (`https://sigpik.com/api/mcp`).\n\n### Built for Sigpik's Free Tier (100 calls/mo)\n- No credit card required (`https://sigpik.com/developers`)\n- `list_market_categories` costs **0 calls**\n- `search_products`, `get_product_overview`, `compare_products` (2 rivals on Free), and `list_product_signals` cost **1 call** each on success; errors never count\n\n### Workflow Architecture\n1. **Form Trigger** collects target domain/name, optional rival, and output language\n2. **If Branch** routes single-product teardowns vs. 2-way comparisons to specialized prompts\n3. **Sigpik MCP Client + OpenAI** pulls verified traffic, MoM growth, Domain Rating, channel splits & 90d signals\n4. **Code Formatter** outputs clean Markdown + HTML summary & displays it via **Form Completion**",
+        "height": 460,
+        "width": 400,
         "color": 4
       },
       "id": "note-overview-teardown",
-      "name": "Overview & Free Tier Info",
+      "name": "1. Overview & Free Tier Guide",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -220,
+        -260,
         -260
       ]
     },
     {
       "parameters": {
-        "content": "## 2-Minute Setup\n\n1. **Get your free Sigpik API Key** (`spk_live_...`) at [https://sigpik.com/developers](https://sigpik.com/developers)\n2. Open the **Sigpik MCP Client** node below and create a **Bearer Auth** credential (`Token` = your `spk_live_...` key)\n3. Open **OpenAI Chat Model** and select your OpenAI (or compatible) credential\n4. Click **Test workflow** and submit the Form with any AI product domain (e.g. `cursor.com`, `perplexity.ai`)\n\n### Next Step Tip\nConnect the final **Format Markdown Teardown** node to **Slack**, **Notion**, **Gmail**, or **Google Docs** to auto-deliver competitor briefs to your team.",
-        "height": 340,
-        "width": 400,
+        "content": "## 2. Credentials Setup (2 Minutes)\n\n1. Sign up free at [https://sigpik.com/developers](https://sigpik.com/developers) and create a key (`spk_live_...`)\n2. Open **Sigpik MCP Client** below and attach a **Bearer Auth** credential with your `spk_live_...` token\n3. Open **OpenAI Chat Model** and attach your OpenAI API credential\n4. Click **Execute workflow** and submit the form (e.g. `cursor.com` vs `windsurf.com`)",
+        "height": 280,
+        "width": 380,
         "color": 6
       },
       "id": "note-setup-teardown",
-      "name": "Setup Instructions",
+      "name": "2. Credentials Setup",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         200,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Output & Downstream Delivery\n\n- **Format Markdown & HTML Brief** builds clean Markdown, basic HTML, and metadata (`word_count`, `mode`, `generated_at`)\n- **Display Report on Form** returns the finished brief directly to the user who submitted the form\n- **Optional:** Attach a **Slack**, **Gmail**, or **Notion** node after **Prepare Delivery Payload**",
+        "height": 280,
+        "width": 380,
+        "color": 5
+      },
+      "id": "note-output-teardown",
+      "name": "3. Output & Delivery Tips",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        640,
         -260
       ]
     },
@@ -75,26 +91,110 @@
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 2.2,
       "position": [
-        0,
-        220
+        -120,
+        280
       ],
       "webhookId": "sigpik-teardown-form"
     },
     {
       "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "norm-target",
+              "name": "target_product",
+              "value": "={{ ($json['Target Product (domain or name)'] || '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "norm-comp",
+              "name": "competitor_product",
+              "value": "={{ ($json['Optional Competitor to Compare'] || '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "norm-lang",
+              "name": "output_language",
+              "value": "={{ $json['Output Language'] || 'English' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-normalize-inputs",
+      "name": "Normalize Form Inputs",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        100,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-has-competitor",
+              "leftValue": "={{ $json.competitor_product }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-has-competitor",
+      "name": "Has Competitor to Compare?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        280
+      ]
+    },
+    {
+      "parameters": {
         "promptType": "define",
-        "text": "=Run an evidence-cited AI SaaS competitor teardown.\n\nTarget Product: {{ $json['Target Product (domain or name)'] }}\nOptional Competitor: {{ $json['Optional Competitor to Compare'] || 'None' }}\nRequested Output Language: {{ $json['Output Language'] }}\n\nInstructions:\n1. If the target or competitor is a product name instead of an exact domain/slug, call `search_products` first to resolve the exact canonical slug and domain.\n2. Call `get_product_overview` for the target product.\n3. Call `list_product_signals` (window: `90d`) for the target product.\n4. If an optional competitor was provided, call `compare_products` with both targets (max 2 on Free tier).\n5. Output a crisp Markdown teardown covering:\n   - Executive Snapshot (positioning, monthly visits, MoM growth, Domain Rating, top acquisition channel)\n   - Acquisition Channel Breakdown & Top Geographies\n   - Recent Verified Growth Signals (sitemap expansions, breakouts, search/ranking changes)\n   - Side-by-Side Comparison (if 2nd product provided)\n   - 3 Copyable Growth Takeaways\n\nEvidence rules: Cite exact observed numbers and observation month from Sigpik. Do not invent traffic or revenue metrics. Never claim correlation equals causation.",
+        "text": "=Run a 2-way evidence-cited AI SaaS competitor benchmark.\n\nPrimary Target: {{ $json.target_product }}\nCompetitor: {{ $json.competitor_product }}\nRequested Output Language: {{ $json.output_language }}\n\nInstructions:\n1. If either input is a product name rather than a domain or slug, call `search_products` first to resolve exact canonical slugs/domains.\n2. Call `compare_products` with both resolved targets (2 targets supported on Free tier).\n3. Call `get_product_overview` and `list_product_signals` (`window: \"90d\"`) for the primary target.\n4. Output a crisp Markdown comparison covering:\n   - Executive Verdict & Side-by-Side Table (monthly visits, MoM growth, Domain Rating, top acquisition channel, top country)\n   - Channel Mix & SEO vs. Paid/Social Divergence\n   - Recent 90d Verified Signals\n   - 3 Actionable Counter-Plays\n\nEvidence rules: Cite exact observed numbers and observation months from Sigpik. Never invent traffic or revenue numbers, and never claim correlation proves causation.",
         "options": {
-          "systemMessage": "You are a disciplined SaaS market intelligence analyst powered by Sigpik MCP. Always ground every number in tool outputs, keep prose concise, and include the Sigpik product URL when provided."
+          "systemMessage": "You are a disciplined SaaS market intelligence analyst powered by Sigpik MCP. Ground every figure in tool output and cite Sigpik product URLs when provided."
         }
       },
-      "id": "agent-teardown",
-      "name": "Competitor Teardown AI Agent",
+      "id": "agent-compare",
+      "name": "2-Way Comparison AI Agent",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 1.8,
       "position": [
-        300,
-        220
+        600,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Run an evidence-cited single-product AI SaaS growth teardown.\n\nTarget Product: {{ $json.target_product }}\nRequested Output Language: {{ $json.output_language }}\n\nInstructions:\n1. If the target is a product name rather than an exact domain/slug, call `search_products` first to resolve its canonical slug and domain.\n2. Call `get_product_overview` for the target product.\n3. Call `list_product_signals` (`window: \"90d\"`) for the target product.\n4. Optionally call `list_market_categories` (0 monthly calls) if category context helps.\n5. Output a crisp Markdown teardown covering:\n   - Executive Snapshot (positioning, monthly visits, MoM growth, Domain Rating, lead acquisition channel)\n   - Acquisition Channel Mix & Top Geographies\n   - Recent 90d Verified Growth Signals (sitemap expansions, breakouts, search/ranking changes)\n   - 3 Copyable Growth Takeaways\n\nEvidence rules: Cite exact observed numbers and observation month from Sigpik. Never invent traffic or revenue metrics, and never claim correlation equals causation.",
+        "options": {
+          "systemMessage": "You are a disciplined SaaS market intelligence analyst powered by Sigpik MCP. Ground every figure in tool output and cite Sigpik product URLs when provided."
+        }
+      },
+      "id": "agent-teardown",
+      "name": "Single-Product Teardown AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        600,
+        420
       ]
     },
     {
@@ -113,8 +213,8 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.2,
       "position": [
-        200,
-        460
+        440,
+        660
       ],
       "credentials": {
         "openAiApi": {
@@ -145,8 +245,8 @@
       "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
       "typeVersion": 1.2,
       "position": [
-        440,
-        460
+        700,
+        660
       ],
       "credentials": {
         "httpBearerAuth": {
@@ -157,30 +257,64 @@
     },
     {
       "parameters": {
+        "jsCode": "const form = $('Normalize Form Inputs').first().json;\nconst markdown = String($input.first().json.output || '').trim();\nconst wordCount = markdown ? markdown.split(/\\s+/).length : 0;\nconst mode = form.competitor_product ? 'comparison' : 'single_teardown';\n\nconst escaped = markdown\n  .replace(/&/g, '&amp;')\n  .replace(/</g, '&lt;')\n  .replace(/>/g, '&gt;');\n\nreturn [\n  {\n    json: {\n      mode,\n      target_product: form.target_product,\n      competitor_product: form.competitor_product || null,\n      output_language: form.output_language,\n      word_count: wordCount,\n      teardown_markdown: markdown,\n      teardown_pre_html: `<pre style=\"white-space:pre-wrap;font-family:system-ui,sans-serif;line-height:1.6\">${escaped}</pre>`,\n      generated_at: new Date().toISOString(),\n    },\n  },\n];"
+      },
+      "id": "code-format-brief",
+      "name": "Format Markdown & HTML Brief",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "={{ 'Sigpik Teardown Ready: ' + $json.target_product }}",
+        "completionMessage": "={{ $json.teardown_markdown }}"
+      },
+      "id": "form-completion-output",
+      "name": "Display Report on Form",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        1140,
+        280
+      ]
+    },
+    {
+      "parameters": {
         "assignments": {
           "assignments": [
             {
+              "id": "assign-mode",
+              "name": "mode",
+              "value": "={{ $('Format Markdown & HTML Brief').item.json.mode }}",
+              "type": "string"
+            },
+            {
               "id": "assign-target",
               "name": "target_product",
-              "value": "={{ $('Teardown Request Form').item.json['Target Product (domain or name)'] }}",
+              "value": "={{ $('Format Markdown & HTML Brief').item.json.target_product }}",
               "type": "string"
             },
             {
               "id": "assign-competitor",
-              "name": "competitor",
-              "value": "={{ $('Teardown Request Form').item.json['Optional Competitor to Compare'] || '' }}",
+              "name": "competitor_product",
+              "value": "={{ $('Format Markdown & HTML Brief').item.json.competitor_product || '' }}",
               "type": "string"
             },
             {
               "id": "assign-markdown",
               "name": "teardown_markdown",
-              "value": "={{ $json.output }}",
+              "value": "={{ $('Format Markdown & HTML Brief').item.json.teardown_markdown }}",
               "type": "string"
             },
             {
               "id": "assign-generated-at",
               "name": "generated_at",
-              "value": "={{ $now.toISO() }}",
+              "value": "={{ $('Format Markdown & HTML Brief').item.json.generated_at }}",
               "type": "string"
             }
           ]
@@ -188,12 +322,12 @@
         "options": {}
       },
       "id": "set-format-teardown",
-      "name": "Format Markdown Teardown",
+      "name": "Prepare Delivery Payload",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        620,
-        220
+        1360,
+        280
       ]
     }
   ],
@@ -203,7 +337,36 @@
       "main": [
         [
           {
-            "node": "Competitor Teardown AI Agent",
+            "node": "Normalize Form Inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Form Inputs": {
+      "main": [
+        [
+          {
+            "node": "Has Competitor to Compare?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Competitor to Compare?": {
+      "main": [
+        [
+          {
+            "node": "2-Way Comparison AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Single-Product Teardown AI Agent",
             "type": "main",
             "index": 0
           }
@@ -214,7 +377,12 @@
       "ai_languageModel": [
         [
           {
-            "node": "Competitor Teardown AI Agent",
+            "node": "2-Way Comparison AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Single-Product Teardown AI Agent",
             "type": "ai_languageModel",
             "index": 0
           }
@@ -225,18 +393,56 @@
       "ai_tool": [
         [
           {
-            "node": "Competitor Teardown AI Agent",
+            "node": "2-Way Comparison AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Single-Product Teardown AI Agent",
             "type": "ai_tool",
             "index": 0
           }
         ]
       ]
     },
-    "Competitor Teardown AI Agent": {
+    "2-Way Comparison AI Agent": {
       "main": [
         [
           {
-            "node": "Format Markdown Teardown",
+            "node": "Format Markdown & HTML Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Single-Product Teardown AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Format Markdown & HTML Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Markdown & HTML Brief": {
+      "main": [
+        [
+          {
+            "node": "Display Report on Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Display Report on Form": {
+      "main": [
+        [
+          {
+            "node": "Prepare Delivery Payload",
             "type": "main",
             "index": 0
           }
