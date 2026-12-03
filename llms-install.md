@@ -38,8 +38,6 @@ No build step required (Node.js 18+):
 }
 ```
 
-*(Once published on npm, `npx -y sigpik-mcp` works identically.)*
-
 ## Free API Key
 
 1. Sign up free (no credit card required) at https://sigpik.com/developers.

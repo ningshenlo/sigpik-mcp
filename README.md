@@ -59,13 +59,13 @@ claude mcp add --transport http sigpik https://sigpik.com/api/mcp \
 ```
 
 ### Claude Desktop / Cline / Any Stdio Client (`npx`)
-For clients that expect a local `stdio` command, use the zero-dependency `sigpik-mcp` bridge:
+For clients that expect a local `stdio` command instead of native Streamable HTTP, run the zero-dependency bridge directly from GitHub:
 ```json
 {
   "mcpServers": {
     "sigpik": {
       "command": "npx",
-      "args": ["-y", "sigpik-mcp"],
+      "args": ["-y", "github:ningshenlo/sigpik-mcp"],
       "env": {
         "SIGPIK_API_KEY": "spk_live_YOUR_API_KEY"
       }
@@ -73,7 +73,6 @@ For clients that expect a local `stdio` command, use the zero-dependency `sigpik
   }
 }
 ```
-*(Or run directly from GitHub without waiting for npm cache: `npx -y github:ningshenlo/sigpik-mcp`.)*
 
 ---
 
