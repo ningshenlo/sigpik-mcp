@@ -3,6 +3,7 @@
 [![MCP Endpoint](https://img.shields.io/badge/MCP-Streamable%20HTTP-blue)](https://sigpik.com/api/mcp)
 [![Free Tier](https://img.shields.io/badge/Free%20Tier-100%20calls%2Fmo-green)](https://sigpik.com/developers)
 [![OAuth 2.1](https://img.shields.io/badge/Auth-OAuth%202.1%20%7C%20API%20Key-orange)](https://sigpik.com/.well-known/oauth-protected-resource)
+[![Sigpik MCP connector](https://glama.ai/mcp/connectors/com.sigpik/sigpik/badges/score.svg)](https://glama.ai/mcp/connectors/com.sigpik/sigpik)
 
 **[Sigpik](https://sigpik.com)** is an AI SaaS market intelligence & competitive research platform. Connect your AI agents and automation workflows directly to Sigpik's **Remote MCP Server** (`https://sigpik.com/api/mcp`) to track monthly website traffic, growth drivers, acquisition channel splits, competitor signals, market rankings, and human-verified outreach/backlink channels.
 
