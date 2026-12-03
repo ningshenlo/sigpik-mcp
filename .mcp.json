@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "sigpik": {
+      "type": "http",
+      "url": "https://sigpik.com/api/mcp"
+    }
+  }
+}
