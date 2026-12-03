@@ -1,0 +1,39 @@
+{
+  "name": "sigpik-mcp",
+  "version": "0.17.0",
+  "mcpName": "io.github.ningshenlo/sigpik",
+  "description": "Sigpik MCP server bridge for AI SaaS traffic, growth rankings, competitor signals & verified outreach channels (Free: 100 calls/mo).",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://sigpik.com/developers",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ningshenlo/sigpik-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ningshenlo/sigpik-mcp/issues"
+  },
+  "bin": {
+    "sigpik-mcp": "./bin/sigpik-mcp.mjs"
+  },
+  "files": [
+    "bin/",
+    "README.md",
+    "LICENSE",
+    "server.json"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "sigpik",
+    "ai-saas",
+    "competitor-analysis",
+    "market-intelligence",
+    "seo",
+    "traffic-analytics"
+  ]
+}

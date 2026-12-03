@@ -42,7 +42,7 @@ claude mcp add --transport http sigpik https://sigpik.com/api/mcp \
   --header "Authorization: Bearer spk_live_YOUR_API_KEY"
 ```
 
-### Cursor / Windsurf / `.mcp.json`
+### Cursor / Windsurf / `.mcp.json` (Remote HTTP)
 ```json
 {
   "mcpServers": {
@@ -56,6 +56,23 @@ claude mcp add --transport http sigpik https://sigpik.com/api/mcp \
   }
 }
 ```
+
+### Claude Desktop / Cline / Any Stdio Client (`npx`)
+For clients that expect a local `stdio` command, use the zero-dependency `sigpik-mcp` bridge:
+```json
+{
+  "mcpServers": {
+    "sigpik": {
+      "command": "npx",
+      "args": ["-y", "sigpik-mcp"],
+      "env": {
+        "SIGPIK_API_KEY": "spk_live_YOUR_API_KEY"
+      }
+    }
+  }
+}
+```
+*(Or run directly from GitHub without waiting for npm cache: `npx -y github:ningshenlo/sigpik-mcp`.)*
 
 ---
 
